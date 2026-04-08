@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Multi-Telas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text: #eaeaea;
+            --text-muted: #a0a0a0;
+            --bg: #0f0f1a;
+            --card-bg: #1f1f3a;
+            --success: #4ade80;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at top, #1a1a3e 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, #2d1f3d 0%, transparent 50%);
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInSplash 0.5s ease;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .splash-screen.fade-out {
+            animation: fadeOutSplash 1.5s ease forwards;
+        }
+
+        .splash-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .splash-container.mobile {
+            flex-direction: row;
+        }
+
+        .splash-container.desktop {
+            flex-direction: row;
+        }
+
+        .splash-image {
+            object-fit: contain;
+            height: 100%;
+        }
+
+        .splash-container.desktop .splash-image {
+            width: calc(100% / 3);
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @keyframes fadeInSplash {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOutSplash {
+            from { opacity: 1; }
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 26, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text);
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Main Content */
+        main {
+            padding-top: 80px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            padding: 2rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Screen 1: Profissional */
+        .profile-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.5rem;
+        }
+
+        .avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #ff9a8b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            box-shadow: 0 10px 40px rgba(233, 69, 96, 0.4);
+            border: 4px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .profile-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile-role {
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .profile-bio {
+            color: var(--text-muted);
+            max-width: 500px;
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.8rem 1.2rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            white-space: nowrap;
+        }
+
+        .social-btn.linkedin {
+            background: #0077b5;
+            color: white;
+        }
+
+        .social-btn.github {
+            background: #333;
+            color: white;
+        }
+
+        .social-btn.whatsapp {
+            background: #25d366;
+            color: white;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Screen 2: Pizzaria */
+        .pizzaria-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .pizzaria-logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pizzaria-name {
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+
+        .horario-box {
+            background: var(--card-bg);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 1rem;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .horario-box i {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .menu-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 2rem 0 1.5rem;
+            color: var(--text);
+        }
+
+        .welcome-message {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-message h2 {
+            font-size: 1.8rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-message p {
+            color: var(--text-muted);
+        }
+
+        .order-step {
+            display: none;
+        }
+
+        .order-step.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .step-title {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+
+        .step-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .step-option {
+            background: var(--card-bg);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .step-option:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .step-option.selected {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .step-option i {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .step-option span {
+            font-weight: 600;
+        }
+
+        .step-option small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .pizza-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .pizza-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.2);
+        }
+
+        .pizza-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .pizza-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .pizza-price {
+            color: var(--accent);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .order-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin-top: 2rem;
+            background: linear-gradient(135deg, var(--accent), #ff758c);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .order-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        /* Screen 3: Pedido - Receipt Style */
+        #pedido {
+            background: #ffffff;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 1rem;
+        }
+
+        .receipt-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .receipt-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .receipt-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10'%3E%3Ccircle cx='0' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='10' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='20' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='30' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='40' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='50' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='60' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='70' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='80' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='90' cy='5' r='5' fill='%23fff'/%3E%3Ccircle cx='100' cy='5' r='5' fill='%23fff'/%3E%3C/svg%3E") repeat-x;
+            background-size: 20px 20px;
+        }
+
+        .receipt-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .receipt-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .receipt-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .receipt-body {
+            padding: 1.5rem;
+        }
+
+        .receipt-divider {
+            height: 2px;
+            background: repeating-linear-gradient(
+                90deg,
+                #e5e5e5 0px,
+                #e5e5e5 8px,
+                transparent 8px,
+                transparent 12px
+            );
+            margin: 1rem 0;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            font-size: 0.95rem;
+            color: #374151;
+            animation: slideIn 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        .receipt-item:nth-child(1) { animation-delay: 0.1s; }
+        .receipt-item:nth-child(2) { animation-delay: 0.2s; }
+        .receipt-item:nth-child(3) { animation-delay: 0.3s; }
+        .receipt-item:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .receipt-item span:first-child {
+            color: #6b7280;
+        }
+
+        .receipt-item.total {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #059669;
+            border-top: 2px dashed #e5e5e5;
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+            animation-delay: 0.5s;
+        }
+
+        .receipt-footer {
+            background: #f9fafb;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .payment-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+
+        .payment-option {
+            background: white;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .payment-option:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        }
+
+        .payment-option.selected {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .payment-option i {
+            font-size: 1.5rem;
+            color: #10b981;
+        }
+
+        .payment-option span {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .pix-key {
+            background: #ecfdf5;
+            border: 1px dashed #10b981;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .pix-key.active {
+            display: block;
+        }
+
+        .pix-key-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 0.3rem;
+        }
+
+        .pix-key-value {
+            font-family: monospace;
+            font-size: 1rem;
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 0.9rem 1rem;
+            background: white;
+            border: 2px solid #d1d5db;
+            color: #374151;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-secondary:hover {
+            border-color: #9ca3af;
+            background: #f9fafb;
+        }
+
+        .btn-confirm {
+            flex: 1;
+            padding: 0.9rem 1rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-confirm:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-confirm:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .copy-feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #059669;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .copy-feedback.show {
+            opacity: 1;
+            animation: fadeOut 1.5s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            0%, 70% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            .receipt-container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+            
+            .payment-options {
+                grid-template-columns: 1fr;
+            }
+        }
+            .navbar {
+                gap: 0.5rem;
+                padding: 1rem;
+            }
+
+            .nav-link {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .screen {
+                padding: 1rem;
+            }
+
+            .profile-name {
+                font-size: 1.8rem;
+            }
+
+            .social-btn {
+                justify-content: center;
+                padding: 0.7rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .pizzaria-name {
+                font-size: 1.8rem;
+            }
+
+            .step-options {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-options {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Screen 4: Relatórios */
+        #relatorios {
+            background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+            min-height: calc(100vh - 80px);
+            padding: 2rem 1rem;
+        }
+
+        .relatorios-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .relatorios-title {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        .relatorios-title i {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .filtros-section {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filtro-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filtro-group label {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .filtro-group select {
+            padding: 0.7rem 1.2rem;
+            border: 2px solid #e5e5e5;
+            border-radius: 10px;
+            background: white;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            min-width: 180px;
+        }
+
+        .filtro-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .filtro-group input[type="date"] {
+            padding: 0.7rem 1.2rem;
+            border: 2px solid #e5e5e5;
+            border-radius: 10px;
+            background: white;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            min-width: 180px;
+            font-family: inherit;
+        }
+
+        .filtro-group input[type="date"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .cards-resumo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-resumo {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .card-resumo:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .card-icon.verde { background: #d4edda; color: #28a745; }
+        .card-icon.azul { background: #d1ecf1; color: #17a2b8; }
+        .card-icon.roxo { background: #e2d9f3; color: #6f42c1; }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .card-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .card-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .pico-vale-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .pico-card, .vale-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .pico-vale-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .pico-vale-icon.verde { background: #d4edda; color: #28a745; }
+        .pico-vale-icon.vermelho { background: #f8d7da; color: #dc3545; }
+
+        .pico-info, .vale-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .pico-label, .vale-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .pico-value, .vale-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .pico-data, .vale-data {
+            font-size: 0.85rem;
+            color: var(--accent);
+        }
+
+        .charts-section {
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-card h3 {
+            font-size: 1.2rem;
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+
+        .chart-card h3 i {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .chart-card canvas {
+            width: 100% !important;
+            max-height: 300px;
+        }
+
+        .produtos-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .produtos-section h3 {
+            font-size: 1.2rem;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+        }
+
+        .produtos-section h3 i {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .ranking-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            background: #f8f9fa;
+        }
+
+        .ranking-badge {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .ranking-badge.ouro { background: linear-gradient(135deg, #ffd700, #ffb347); color: white; }
+        .ranking-badge.prata { background: linear-gradient(135deg, #c0c0c0, #a9a9a9); color: white; }
+        .ranking-badge.bronze { background: linear-gradient(135deg, #cd7f32, #b87333); color: white; }
+
+        .ranking-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .ranking-nome {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .ranking-qtd {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .vendas-dia-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .vendas-dia-section h3 {
+            font-size: 1.2rem;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+        }
+
+        .vendas-dia-section h3 i {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .vendas-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .venda-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .venda-item:hover {
+            background: #e9ecef;
+        }
+
+        .venda-data {
+            font-weight: 600;
+            color: var(--text);
+            min-width: 100px;
+        }
+
+        .venda-produtos {
+            flex: 1;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .venda-valor {
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 100px;
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+            .filtros-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filtro-group select,
+            .filtro-group input[type="date"] {
+                width: 100%;
+            }
+
+            .venda-item {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+
+            .venda-data, .venda-valor {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+    <body>
+        <div class="splash-screen" id="splash-screen">
+            <div class="splash-container" id="splash-container">
+                <img src="telainicial.jpg" alt="Tela Inicial" class="splash-image">
+            </div>
+        </div>
+    <nav class="navbar">
+        <a href="#" class="nav-link active" data-screen="profissional">
+            <i class="fas fa-user"></i> Profissional
+        </a>
+        <a href="#" class="nav-link" data-screen="pizzaria">
+            <i class="fas fa-pizza-slice"></i> Pizzaria
+        </a>
+        <a href="#" class="nav-link" data-screen="pedido">
+            <i class="fas fa-check-circle"></i> Pedido
+        </a>
+        <a href="#" class="nav-link" data-screen="relatorios">
+            <i class="fas fa-chart-bar"></i> Relatórios
+        </a>
+    </nav>
+
+    <main>
+        <!-- Tela 1: Profissional -->
+        <section id="profissional" class="screen active">
+            <div class="profile-container">
+                <div class="avatar">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h1 class="profile-name">Pedro</h1>
+                <p class="profile-role">Desenvolvedor Full Stack</p>
+                <p class="profile-bio">
+                    Domínio de linguagens como JavaScript, Python, React e Node.js, garantindo soluções eficientes e 
+                    escaláveis. interfaces intuitivas e responsivas, aplicando princípios de UX/UI para melhorar a 
+                    experiência do usuário. Conhecimento em SQL e PostgreSQL, com foco em modelagem, otimização de 
+                    consultas e segurança da informação. Minha atuação integra backend, frontend e arquitetura de dados,
+                    permitindo entregar projetos completos, desde a concepção visual até a implementação técnica.
+                    Alinhando tecnologia às necessidades do negócio.
+                </p>
+                <div class="social-links">
+                    <a href="https://www.linkedin.com/in/pedro-ivo-souto-junior-930aa0203/" target="_blank" class="social-btn linkedin">
+                        <i class="fab fa-linkedin"></i> LinkedIn
+                    </a>
+                    <a href="https://github.com/Longengineer" target="_blank" class="social-btn github">
+                        <i class="fab fa-github"></i> GitHub
+                    </a>
+                    <a href="https://wa.me/5542998214504?text=Olá!+Gostaria+de+conversar." target="_blank" class="social-btn whatsapp">
+                        <i class="fab fa-whatsapp"></i> (42) 99821-4504
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tela 2: Pizzaria -->
+        <section id="pizzaria" class="screen">
+            <div class="pizzaria-header">
+                <div class="pizzaria-logo">🍕</div>
+                <h1 class="pizzaria-name">Pizzaria Delícia</h1>
+                <div class="horario-box">
+                    <i class="fas fa-clock"></i>
+                    <span>Seg a Dom: 18:00 - 23:30</span>
+                </div>
+            </div>
+
+            <div class="welcome-message">
+                <h2>Faça seu pedido aqui! 👋</h2>
+                <p>Selecione o tamanho, borda e escolha seu sabor favorito</p>
+            </div>
+
+            <!-- Passo 1: Tamanho -->
+            <div id="step-size" class="order-step active">
+                <h3 class="step-title">Qual tamanho da pizza?</h3>
+                <div class="step-options">
+                    <div class="step-option" data-size="pequena" data-price="35" onclick="selectSize(this)">
+                        <i class="fas fa-pizza-slice"></i>
+                        <span>Pequena</span>
+                        <small>R$ 35,00</small>
+                    </div>
+                    <div class="step-option" data-size="média" data-price="45" onclick="selectSize(this)">
+                        <i class="fas fa-pizza-slice"></i>
+                        <span>Média</span>
+                        <small>R$ 45,00</small>
+                    </div>
+                    <div class="step-option" data-size="grande" data-price="55" onclick="selectSize(this)">
+                        <i class="fas fa-pizza-slice"></i>
+                        <span>Grande</span>
+                        <small>R$ 55,00</small>
+                    </div>
+                    <div class="step-option" data-size="família" data-price="70" onclick="selectSize(this)">
+                        <i class="fas fa-pizza-slice"></i>
+                        <span>Família</span>
+                        <small>R$ 70,00</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passo 2: Borda -->
+            <div id="step-border" class="order-step">
+                <button class="back-btn" onclick="goBackToSize()">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </button>
+                <h3 class="step-title">Escolha a borda:</h3>
+                <div class="step-options">
+                    <div class="step-option" data-border="tradicional" onclick="selectBorder(this)">
+                        <i class="fas fa-circle"></i>
+                        <span>Tradicional</span>
+                        <small>Grátis</small>
+                    </div>
+                    <div class="step-option" data-border="cheddar" onclick="selectBorder(this)">
+                        <i class="fas fa-cheese"></i>
+                        <span>Borda de Cheddar</span>
+                        <small>+ R$ 5,00</small>
+                    </div>
+                    <div class="step-option" data-border="chocolate" onclick="selectBorder(this)">
+                        <i class="fas fa-cookie"></i>
+                        <span>Borda de Chocolate</span>
+                        <small>+ R$ 7,00</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passo 3: Sabores -->
+            <div id="step-flavors" class="order-step">
+                <button class="back-btn" onclick="goBackToBorder()">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </button>
+                <h3 class="step-title">Escolha o sabor:</h3>
+                <div class="menu-grid">
+                    <div class="pizza-card" onclick="selectFlavor('Margherita', 45)">
+                        <div class="pizza-icon">🍅</div>
+                        <h3 class="pizza-name">Margherita</h3>
+                        <p class="pizza-price" id="price-margherita">R$ 45,00</p>
+                    </div>
+                    <div class="pizza-card" onclick="selectFlavor('Pepperoni', 52)">
+                        <div class="pizza-icon">🔴</div>
+                        <h3 class="pizza-name">Pepperoni</h3>
+                        <p class="pizza-price" id="price-pepperoni">R$ 52,00</p>
+                    </div>
+                    <div class="pizza-card" onclick="selectFlavor('Quatro Queijos', 48)">
+                        <div class="pizza-icon">🧀</div>
+                        <h3 class="pizza-name">Quatro Queijos</h3>
+                        <p class="pizza-price" id="price-quatroqueijos">R$ 48,00</p>
+                    </div>
+                    <div class="pizza-card" onclick="selectFlavor('Frango com Catupiry', 50)">
+                        <div class="pizza-icon">🍗</div>
+                        <h3 class="pizza-name">Frango com Catupiry</h3>
+                        <p class="pizza-price" id="price-frango">R$ 50,00</p>
+                    </div>
+                    <div class="pizza-card" onclick="selectFlavor('Portuguesa', 47)">
+                        <div class="pizza-icon">🥓</div>
+                        <h3 class="pizza-name">Portuguesa</h3>
+                        <p class="pizza-price" id="price-portuguesa">R$ 47,00</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="continue-btn" class="order-btn" onclick="goToBorder()" disabled>
+                <i class="fas fa-arrow-right"></i> Continuar
+            </button>
+        </section>
+
+        <!-- Tela 3: Pedido -->
+        <section id="pedido" class="screen">
+            <div class="receipt-container">
+                <div class="receipt-header">
+                    <div class="receipt-icon">✅</div>
+                    <h1 class="receipt-title">Pedido Confirmado!</h1>
+                    <p class="receipt-subtitle">Pizzaria Delícia</p>
+                </div>
+                
+                <div class="receipt-body">
+                    <div class="receipt-divider"></div>
+                    
+                    <div class="receipt-item">
+                        <span>Tamanho</span>
+                        <span id="order-size">-</span>
+                    </div>
+                    <div class="receipt-item">
+                        <span>Borda</span>
+                        <span id="order-border">-</span>
+                    </div>
+                    <div class="receipt-item">
+                        <span>Sabor</span>
+                        <span id="pizza-selecionada">-</span>
+                    </div>
+                    <div class="receipt-item">
+                        <span>Entrega</span>
+                        <span>R$ 5,00</span>
+                    </div>
+                    <div class="receipt-divider"></div>
+                    <div class="receipt-item total">
+                        <span>Total a pagar</span>
+                        <span id="total-pedido">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    <div class="payment-section-title">
+                        <i class="fas fa-wallet"></i>
+                        Forma de Pagamento
+                    </div>
+                    
+                    <div class="payment-options">
+                        <div class="payment-option" data-method="pix" onclick="selectPayment(this)">
+                            <i class="fas fa-university"></i>
+                            <span>Pix</span>
+                        </div>
+                        <div class="payment-option" data-method="credito" onclick="selectPayment(this)">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Crédito</span>
+                        </div>
+                        <div class="payment-option" data-method="debito" onclick="selectPayment(this)">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Débito</span>
+                        </div>
+                        <div class="payment-option" data-method="dinheiro" onclick="selectPayment(this)">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Dinheiro</span>
+                        </div>
+                    </div>
+
+                    <div class="pix-key" id="pix-key">
+                        <div class="pix-key-label">Chave Pix Copy & Paste:</div>
+                        <div class="pix-key-value" id="pix-value">pizzaria@delicia.com</div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn-secondary" onclick="goToPizzaria()">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </button>
+                        <button class="btn-confirm" id="btn-confirm" onclick="confirmPayment()" disabled>
+                            <i class="fas fa-check"></i> Pagar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="copy-feedback" id="copy-feedback">Copiado!</div>
+        </section>
+
+        <!-- Tela 4: Relatórios -->
+        <section id="relatorios" class="screen">
+            <div class="relatorios-container">
+                <h1 class="relatorios-title">
+                    <i class="fas fa-chart-line"></i> Relatórios de Vendas
+                </h1>
+
+                <div class="filtros-section">
+                    <div class="filtro-group">
+                        <label><i class="fas fa-calendar"></i> Período</label>
+                        <select id="filtro-periodo" onchange="aplicarFiltros()">
+                            <option value="30">Últimos 30 dias</option>
+                            <option value="15">Últimos 15 dias</option>
+                            <option value="7">Últimos 7 dias</option>
+                        </select>
+                    </div>
+                    <div class="filtro-group">
+                        <label><i class="fas fa-filter"></i> Tipo</label>
+                        <select id="filtro-tipo" onchange="aplicarFiltros()">
+                            <option value="todos">Todos</option>
+                            <option value="pix">Pix</option>
+                            <option value="credito">Cartão Crédito</option>
+                            <option value="debito">Cartão Débito</option>
+                            <option value="dinheiro">Dinheiro</option>
+                        </select>
+                    </div>
+                    <div class="filtro-group">
+                        <label><i class="fas fa-calendar-day"></i> Dia Específico</label>
+                        <input type="date" id="filtro-data" onchange="aplicarFiltros()">
+                    </div>
+                </div>
+
+                <div class="cards-resumo">
+                    <div class="card-resumo">
+                        <div class="card-icon verde"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">Total de Vendas</span>
+                            <span class="card-value" id="total-vendas">R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="card-resumo">
+                        <div class="card-icon azul"><i class="fas fa-receipt"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">Total de Pedidos</span>
+                            <span class="card-value" id="total-pedidos">0</span>
+                        </div>
+                    </div>
+                    <div class="card-resumo">
+                        <div class="card-icon roxo"><i class="fas fa-chart-line"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">Ticket Médio</span>
+                            <span class="card-value" id="ticket-medio">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pico-vale-section">
+                    <div class="pico-card">
+                        <div class="pico-vale-icon verde"><i class="fas fa-arrow-up"></i></div>
+                        <div class="pico-info">
+                            <span class="pico-label">Pico de Vendas</span>
+                            <span class="pico-value" id="pico-vendas">-</span>
+                            <span class="pico-data" id="pico-data">-</span>
+                        </div>
+                    </div>
+                    <div class="vale-card">
+                        <div class="pico-vale-icon vermelho"><i class="fas fa-arrow-down"></i></div>
+                        <div class="vale-info">
+                            <span class="vale-label">Vale de Vendas</span>
+                            <span class="vale-value" id="vale-vendas">-</span>
+                            <span class="vale-data" id="vale-data">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-area"></i> Vendas por Dia</h3>
+                        <canvas id="grafico-vendas"></canvas>
+                    </div>
+                </div>
+
+                <div class="produtos-section">
+                    <h3><i class="fas fa-trophy"></i> Ranking de Produtos</h3>
+                    <div class="ranking-container">
+                        <div class="ranking-item">
+                            <div class="ranking-badge ouro"><i class="fas fa-medal"></i></div>
+                            <div class="ranking-info">
+                                <span class="ranking-nome" id="produto-mais-vendido">-</span>
+                                <span class="ranking-qtd" id="qtd-mais-vendido">0 vendas</span>
+                            </div>
+                        </div>
+                        <div class="ranking-item">
+                            <div class="ranking-badge prata"><i class="fas fa-medal"></i></div>
+                            <div class="ranking-info">
+                                <span class="ranking-nome" id="produto-medio">-</span>
+                                <span class="ranking-qtd" id="qtd-medio">0 vendas</span>
+                            </div>
+                        </div>
+                        <div class="ranking-item">
+                            <div class="ranking-badge bronze"><i class="fas fa-medal"></i></div>
+                            <div class="ranking-info">
+                                <span class="ranking-nome" id="produto-menos-vendido">-</span>
+                                <span class="ranking-qtd" id="qtd-menos-vendido">0 vendas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vendas-dia-section">
+                    <h3><i class="fas fa-calendar-day"></i> Detalhamento por Dia</h3>
+                    <div class="vendas-lista" id="vendas-lista">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        window.addEventListener('load', function() {
+            const container = document.getElementById('splash-container');
+            const isMobile = window.innerWidth < 768;
+
+            if (!isMobile) {
+                for (let i = 0; i < 2; i++) {
+                    const img = document.createElement('img');
+                    img.src = 'telainicial.jpg';
+                    img.alt = 'Tela Inicial';
+                    img.className = 'splash-image';
+                    container.appendChild(img);
+                }
+                container.classList.add('desktop');
+            } else {
+                container.classList.add('mobile');
+            }
+
+            setTimeout(function() {
+                document.getElementById('splash-screen').classList.add('fade-out');
+                setTimeout(function() {
+                    document.getElementById('splash-screen').style.display = 'none';
+                }, 1500);
+            }, 5000);
+        });
+
+        let selectedSize = null;
+        let selectedSizePrice = 0;
+        let selectedBorder = null;
+        let selectedBorderPrice = 0;
+        let selectedPizza = null;
+        let selectedPizzaPrice = 0;
+        let selectedPayment = null;
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const screenId = link.dataset.screen;
+                showScreen(screenId);
+            });
+        });
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(screenId).classList.add('active');
+            document.querySelector(`[data-screen="${screenId}"]`).classList.add('active');
+        }
+
+        function selectSize(element) {
+            document.querySelectorAll('#step-size .step-option').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedSize = element.dataset.size;
+            selectedSizePrice = parseInt(element.dataset.price);
+            document.getElementById('continue-btn').disabled = false;
+        }
+
+        function goToBorder() {
+            if (!selectedSize) return;
+            document.getElementById('step-size').classList.remove('active');
+            document.getElementById('step-border').classList.add('active');
+            document.getElementById('continue-btn').innerHTML = '<i class="fas fa-arrow-right"></i> Continuar';
+        }
+
+        function goBackToSize() {
+            document.getElementById('step-border').classList.remove('active');
+            document.getElementById('step-size').classList.add('active');
+            document.getElementById('continue-btn').innerHTML = '<i class="fas fa-arrow-right"></i> Continuar';
+        }
+
+        function selectBorder(element) {
+            document.querySelectorAll('#step-border .step-option').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedBorder = element.dataset.border;
+            if (selectedBorder === 'cheddar') {
+                selectedBorderPrice = 5;
+            } else if (selectedBorder === 'chocolate') {
+                selectedBorderPrice = 7;
+            } else {
+                selectedBorderPrice = 0;
+            }
+            document.getElementById('continue-btn').disabled = false;
+        }
+
+        function goToFlavors() {
+            if (!selectedBorder) return;
+            document.getElementById('step-border').classList.remove('active');
+            document.getElementById('step-flavors').classList.add('active');
+            document.getElementById('continue-btn').style.display = 'none';
+            updateFlavorPrices();
+        }
+
+        function goBackToBorder() {
+            document.getElementById('step-flavors').classList.remove('active');
+            document.getElementById('step-border').classList.add('active');
+            document.getElementById('continue-btn').style.display = 'block';
+            document.getElementById('continue-btn').innerHTML = '<i class="fas fa-arrow-right"></i> Ver Sabores';
+        }
+
+        function updateFlavorPrices() {
+            const basePrice = selectedSizePrice;
+            const prices = {
+                'margherita': 45,
+                'pepperoni': 52,
+                'quatroqueijos': 48,
+                'frango': 50,
+                'portuguesa': 47
+            };
+            
+            document.getElementById('price-margherita').textContent = `R$ ${prices.margherita + selectedBorderPrice},00`;
+            document.getElementById('price-pepperoni').textContent = `R$ ${prices.pepperoni + selectedBorderPrice},00`;
+            document.getElementById('price-quatroqueijos').textContent = `R$ ${prices.quatroqueijos + selectedBorderPrice},00`;
+            document.getElementById('price-frango').textContent = `R$ ${prices.frango + selectedBorderPrice},00`;
+            document.getElementById('price-portuguesa').textContent = `R$ ${prices.portuguesa + selectedBorderPrice},00`;
+        }
+
+        function selectFlavor(name, price) {
+            selectedPizza = name;
+            selectedPizzaPrice = price + selectedBorderPrice;
+            goToPedido();
+        }
+
+        function goToPedido() {
+            const total = selectedPizzaPrice + 5;
+            
+            document.getElementById('order-size').textContent = selectedSize.charAt(0).toUpperCase() + selectedSize.slice(1);
+            document.getElementById('order-border').textContent = selectedBorder.charAt(0).toUpperCase() + selectedBorder.slice(1);
+            document.getElementById('pizza-selecionada').textContent = selectedPizza;
+            document.getElementById('total-pedido').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            
+            selectedPayment = null;
+            document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+            document.getElementById('btn-confirm').disabled = true;
+            
+            showScreen('pedido');
+        }
+
+        function goToPizzaria() {
+            resetOrder();
+            showScreen('pizzaria');
+        }
+
+        function resetOrder() {
+            selectedSize = null;
+            selectedSizePrice = 0;
+            selectedBorder = null;
+            selectedBorderPrice = 0;
+            selectedPizza = null;
+            selectedPizzaPrice = 0;
+            
+            document.querySelectorAll('.step-option').forEach(o => o.classList.remove('selected'));
+            document.getElementById('step-size').classList.add('active');
+            document.getElementById('step-border').classList.remove('active');
+            document.getElementById('step-flavors').classList.remove('active');
+            document.getElementById('continue-btn').style.display = 'block';
+            document.getElementById('continue-btn').disabled = true;
+            document.getElementById('continue-btn').innerHTML = '<i class="fas fa-arrow-right"></i> Continuar';
+        }
+
+        function selectPayment(element) {
+            document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedPayment = element.dataset.method;
+            document.getElementById('btn-confirm').disabled = false;
+            
+            const pixKey = document.getElementById('pix-key');
+            if (selectedPayment === 'pix') {
+                pixKey.classList.add('active');
+            } else {
+                pixKey.classList.remove('active');
+            }
+        }
+
+        function confirmPayment() {
+            if (selectedPayment === 'pix') {
+                const pixValue = document.getElementById('pix-value').textContent;
+                navigator.clipboard.writeText(pixValue).then(() => {
+                    showCopyFeedback();
+                });
+            }
+            
+            const btn = document.getElementById('btn-confirm');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> Pago!';
+                btn.style.background = '#059669';
+                
+                setTimeout(() => {
+                    alert(`Pagamento realizado com sucesso via ${selectedPayment === 'pix' ? 'Pix' : selectedPayment === 'credito' ? 'Cartão de Crédito' : selectedPayment === 'debito' ? 'Cartão de Débito' : 'Dinheiro'}! Obrigado pelo pedido!`);
+                    goToPizzaria();
+                    btn.innerHTML = '<i class="fas fa-check"></i> Pagar';
+                    btn.style.background = '';
+                    btn.disabled = true;
+                }, 500);
+            }, 1500);
+        }
+
+        function showCopyFeedback() {
+            const feedback = document.getElementById('copy-feedback');
+            feedback.classList.add('show');
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 1500);
+        }
+
+        document.getElementById('continue-btn').addEventListener('click', function() {
+            if (document.getElementById('step-size').classList.contains('active')) {
+                goToBorder();
+            } else if (document.getElementById('step-border').classList.contains('active')) {
+                goToFlavors();
+            }
+        });
+
+        // Banco de dados falso - Vendas de 30 dias
+        const bancoVendas = [
+            { data: '2026-03-07', sabor: 'Margherita', tamanho: 'grande', borda: 'tradicional', pagamento: 'pix', valor: 60 },
+            { data: '2026-03-07', sabor: 'Pepperoni', tamanho: 'média', borda: 'cheddar', pagamento: 'credito', valor: 57 },
+            { data: '2026-03-07', sabor: 'Frango com Catupiry', tamanho: 'família', borda: 'chocolate', pagamento: 'debito', valor: 82 },
+            { data: '2026-03-08', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'tradicional', pagamento: 'dinheiro', valor: 55 },
+            { data: '2026-03-08', sabor: 'Portuguesa', tamanho: 'média', borda: 'tradicional', pagamento: 'pix', valor: 52 },
+            { data: '2026-03-09', sabor: 'Margherita', tamanho: 'pequena', borda: 'tradicional', pagamento: 'dinheiro', valor: 40 },
+            { data: '2026-03-09', sabor: 'Pepperoni', tamanho: 'grande', borda: 'cheddar', pagamento: 'credito', valor: 65 },
+            { data: '2026-03-10', sabor: 'Frango com Catupiry', tamanho: 'média', borda: 'tradicional', pagamento: 'pix', valor: 55 },
+            { data: '2026-03-10', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'chocolate', pagamento: 'debito', valor: 62 },
+            { data: '2026-03-10', sabor: 'Portuguesa', tamanho: 'família', borda: 'tradicional', pagamento: 'credito', valor: 75 },
+            { data: '2026-03-11', sabor: 'Margherita', tamanho: 'grande', borda: 'tradicional', pagamento: 'dinheiro', valor: 55 },
+            { data: '2026-03-11', sabor: 'Pepperoni', tamanho: 'grande', borda: 'cheddar', pagamento: 'pix', valor: 65 },
+            { data: '2026-03-11', sabor: 'Frango com Catupiry', tamanho: 'média', borda: 'tradicional', pagamento: 'pix', valor: 55 },
+            { data: '2026-03-12', sabor: 'Quatro Queijos', tamanho: 'pequena', borda: 'tradicional', pagamento: 'dinheiro', valor: 40 },
+            { data: '2026-03-12', sabor: 'Portuguesa', tamanho: 'grande', borda: 'chocolate', pagamento: 'credito', valor: 62 },
+            { data: '2026-03-13', sabor: 'Margherita', tamanho: 'média', borda: 'tradicional', pagamento: 'debito', valor: 50 },
+            { data: '2026-03-13', sabor: 'Pepperoni', tamanho: 'grande', borda: 'cheddar', pagamento: 'pix', valor: 65 },
+            { data: '2026-03-14', sabor: 'Frango com Catupiry', tamanho: 'família', borda: 'tradicional', pagamento: 'credito', valor: 75 },
+            { data: '2026-03-14', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'chocolate', pagamento: 'dinheiro', valor: 62 },
+            { data: '2026-03-14', sabor: 'Portuguesa', tamanho: 'média', borda: 'tradicional', pagamento: 'pix', valor: 52 },
+            { data: '2026-03-14', sabor: 'Margherita', tamanho: 'pequena', borda: 'tradicional', pagamento: 'debito', valor: 40 },
+            { data: '2026-03-15', sabor: 'Pepperoni', tamanho: 'grande', borda: 'tradicional', pagamento: 'credito', valor: 60 },
+            { data: '2026-03-15', sabor: 'Frango com Catupiry', tamanho: 'grande', borda: 'cheddar', pagamento: 'pix', valor: 65 },
+            { data: '2026-03-15', sabor: 'Quatro Queijos', tamanho: 'média', borda: 'tradicional', pagamento: 'dinheiro', valor: 50 },
+            { data: '2026-03-16', sabor: 'Portuguesa', tamanho: 'família', borda: 'chocolate', pagamento: 'debito', valor: 82 },
+            { data: '2026-03-16', sabor: 'Margherita', tamanho: 'grande', borda: 'tradicional', pagamento: 'pix', valor: 55 },
+            { data: '2026-03-17', sabor: 'Pepperoni', tamanho: 'média', borda: 'tradicional', pagamento: 'credito', valor: 52 },
+            { data: '2026-03-17', sabor: 'Frango com Catupiry', tamanho: 'grande', borda: 'cheddar', pagamento: 'dinheiro', valor: 65 },
+            { data: '2026-03-17', sabor: 'Quatro Queijos', tamanho: 'pequena', borda: 'tradicional', pagamento: 'pix', valor: 40 },
+            { data: '2026-03-17', sabor: 'Portuguesa', tamanho: 'grande', borda: 'tradicional', pagamento: 'debito', valor: 55 },
+            { data: '2026-03-18', sabor: 'Margherita', tamanho: 'grande', borda: 'chocolate', pagamento: 'credito', valor: 62 },
+            { data: '2026-03-18', sabor: 'Pepperoni', tamanho: 'média', borda: 'tradicional', pagamento: 'dinheiro', valor: 52 },
+            { data: '2026-03-18', sabor: 'Frango com Catupiry', tamanho: 'família', borda: 'tradicional', pagamento: 'pix', valor: 75 },
+            { data: '2026-03-19', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'cheddar', pagamento: 'credito', valor: 60 },
+            { data: '2026-03-19', sabor: 'Portuguesa', tamanho: 'média', borda: 'tradicional', pagamento: 'debito', valor: 52 },
+            { data: '2026-03-20', sabor: 'Margherita', tamanho: 'grande', borda: 'tradicional', pagamento: 'dinheiro', valor: 55 },
+            { data: '2026-03-20', sabor: 'Pepperoni', tamanho: 'grande', borda: 'chocolate', pagamento: 'pix', valor: 67 },
+            { data: '2026-03-20', sabor: 'Frango com Catupiry', tamanho: 'média', borda: 'tradicional', pagamento: 'credito', valor: 55 },
+            { data: '2026-03-21', sabor: 'Quatro Queijos', tamanho: 'pequena', borda: 'tradicional', pagamento: 'dinheiro', valor: 40 },
+            { data: '2026-03-21', sabor: 'Portuguesa', tamanho: 'grande', borda: 'cheddar', pagamento: 'debito', valor: 60 },
+            { data: '2026-03-21', sabor: 'Margherita', tamanho: 'média', borda: 'tradicional', pagamento: 'pix', valor: 50 },
+            { data: '2026-03-22', sabor: 'Pepperoni', tamanho: 'família', borda: 'tradicional', pagamento: 'credito', valor: 80 },
+            { data: '2026-03-22', sabor: 'Frango com Catupiry', tamanho: 'grande', borda: 'chocolate', pagamento: 'dinheiro', valor: 67 },
+            { data: '2026-03-22', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'tradicional', pagamento: 'pix', valor: 55 },
+            { data: '2026-03-23', sabor: 'Portuguesa', tamanho: 'média', borda: 'tradicional', pagamento: 'debito', valor: 52 },
+            { data: '2026-03-23', sabor: 'Margherita', tamanho: 'grande', borda: 'cheddar', pagamento: 'credito', valor: 60 },
+            { data: '2026-03-23', sabor: 'Pepperoni', tamanho: 'pequena', borda: 'tradicional', pagamento: 'dinheiro', valor: 45 },
+            { data: '2026-03-24', sabor: 'Frango com Catupiry', tamanho: 'grande', borda: 'tradicional', pagamento: 'pix', valor: 55 },
+            { data: '2026-03-24', sabor: 'Quatro Queijos', tamanho: 'média', borda: 'chocolate', pagamento: 'credito', valor: 57 },
+            { data: '2026-03-24', sabor: 'Portuguesa', tamanho: 'grande', borda: 'tradicional', pagamento: 'debito', valor: 55 },
+            { data: '2026-03-24', sabor: 'Margherita', tamanho: 'família', borda: 'tradicional', pagamento: 'dinheiro', valor: 75 },
+            { data: '2026-03-25', sabor: 'Pepperoni', tamanho: 'grande', borda: 'cheddar', pagamento: 'pix', valor: 65 },
+            { data: '2026-03-25', sabor: 'Frango com Catupiry', tamanho: 'média', borda: 'tradicional', pagamento: 'credito', valor: 55 },
+            { data: '2026-03-25', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'tradicional', pagamento: 'dinheiro', valor: 55 },
+            { data: '2026-03-26', sabor: 'Portuguesa', tamanho: 'pequena', borda: 'tradicional', pagamento: 'debito', valor: 40 },
+            { data: '2026-03-26', sabor: 'Margherita', tamanho: 'grande', borda: 'chocolate', pagamento: 'pix', valor: 62 },
+            { data: '2026-03-26', sabor: 'Pepperoni', tamanho: 'média', borda: 'tradicional', pagamento: 'credito', valor: 52 },
+            { data: '2026-03-27', sabor: 'Frango com Catupiry', tamanho: 'grande', borda: 'cheddar', pagamento: 'dinheiro', valor: 65 },
+            { data: '2026-03-27', sabor: 'Quatro Queijos', tamanho: 'família', borda: 'tradicional', pagamento: 'pix', valor: 75 },
+            { data: '2026-03-27', sabor: 'Portuguesa', tamanho: 'grande', borda: 'tradicional', pagamento: 'debito', valor: 55 },
+            { data: '2026-03-27', sabor: 'Margherita', tamanho: 'média', borda: 'tradicional', pagamento: 'credito', valor: 50 },
+            { data: '2026-03-28', sabor: 'Pepperoni', tamanho: 'grande', borda: 'chocolate', pagamento: 'dinheiro', valor: 67 },
+            { data: '2026-03-28', sabor: 'Frango com Catupiry', tamanho: 'pequena', borda: 'tradicional', pagamento: 'pix', valor: 45 },
+            { data: '2026-03-28', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'tradicional', pagamento: 'credito', valor: 55 },
+            { data: '2026-03-29', sabor: 'Portuguesa', tamanho: 'grande', borda: 'cheddar', pagamento: 'debito', valor: 60 },
+            { data: '2026-03-29', sabor: 'Margherita', tamanho: 'média', borda: 'tradicional', pagamento: 'dinheiro', valor: 50 },
+            { data: '2026-03-29', sabor: 'Pepperoni', tamanho: 'família', borda: 'tradicional', pagamento: 'pix', valor: 80 },
+            { data: '2026-03-29', sabor: 'Frango com Catupiry', tamanho: 'grande', borda: 'chocolate', pagamento: 'credito', valor: 67 },
+            { data: '2026-03-30', sabor: 'Quatro Queijos', tamanho: 'média', borda: 'tradicional', pagamento: 'dinheiro', valor: 52 },
+            { data: '2026-03-30', sabor: 'Portuguesa', tamanho: 'grande', borda: 'tradicional', pagamento: 'debito', valor: 55 },
+            { data: '2026-03-30', sabor: 'Margherita', tamanho: 'pequena', borda: 'tradicional', pagamento: 'pix', valor: 40 },
+            { data: '2026-03-31', sabor: 'Pepperoni', tamanho: 'grande', borda: 'cheddar', pagamento: 'credito', valor: 65 },
+            { data: '2026-03-31', sabor: 'Frango com Catupiry', tamanho: 'média', borda: 'tradicional', pagamento: 'dinheiro', valor: 55 },
+            { data: '2026-03-31', sabor: 'Quatro Queijos', tamanho: 'grande', borda: 'tradicional', pagamento: 'pix', valor: 55 },
+            { data: '2026-03-31', sabor: 'Portuguesa', tamanho: 'grande', borda: 'chocolate', pagamento: 'debito', valor: 62 },
+            { data: '2026-03-31', sabor: 'Margherita', tamanho: 'família', borda: 'tradicional', pagamento: 'credito', valor: 75 },
+        ];
+
+        let graficoVendas = null;
+
+        function aplicarFiltros() {
+            const periodo = parseInt(document.getElementById('filtro-periodo').value);
+            const tipo = document.getElementById('filtro-tipo').value;
+            const dataEspecifica = document.getElementById('filtro-data').value;
+
+            let vendasFiltradas = bancoVendas;
+
+            if (dataEspecifica) {
+                vendasFiltradas = vendasFiltradas.filter(venda => venda.data === dataEspecifica);
+            } else {
+                const hoje = new Date('2026-04-06');
+                const dataLimite = new Date(hoje);
+                dataLimite.setDate(dataLimite.getDate() - periodo);
+
+                vendasFiltradas = bancoVendas.filter(venda => {
+                    const dataVenda = new Date(venda.data);
+                    return dataVenda >= dataLimite;
+                });
+            }
+
+            if (tipo !== 'todos') {
+                vendasFiltradas = vendasFiltradas.filter(venda => venda.pagamento === tipo);
+            }
+
+            calcularEstatisticas(vendasFiltradas);
+            encontrarPicoVale(vendasFiltradas);
+            atualizarGrafico(vendasFiltradas);
+            rankingProdutos(vendasFiltradas);
+            listarVendasPorDia(vendasFiltradas);
+        }
+
+        function calcularEstatisticas(vendas) {
+            const totalVendas = vendas.reduce((acc, v) => acc + v.valor, 0);
+            const totalPedidos = vendas.length;
+            const ticketMedio = totalPedidos > 0 ? totalVendas / totalPedidos : 0;
+
+            document.getElementById('total-vendas').textContent = `R$ ${totalVendas.toFixed(2).replace('.', ',')}`;
+            document.getElementById('total-pedidos').textContent = totalPedidos;
+            document.getElementById('ticket-medio').textContent = `R$ ${ticketMedio.toFixed(2).replace('.', ',')}`;
+        }
+
+        function encontrarPicoVale(vendas) {
+            const vendasPorDia = {};
+            
+            vendas.forEach(venda => {
+                if (!vendasPorDia[venda.data]) {
+                    vendasPorDia[venda.data] = 0;
+                }
+                vendasPorDia[venda.data] += venda.valor;
+            });
+
+            const dias = Object.keys(vendasPorDia);
+            
+            if (dias.length === 0) {
+                document.getElementById('pico-vendas').textContent = '-';
+                document.getElementById('pico-data').textContent = '-';
+                document.getElementById('vale-vendas').textContent = '-';
+                document.getElementById('vale-data').textContent = '-';
+                return;
+            }
+
+            let picoData = dias[0];
+            let valeData = dias[0];
+
+            dias.forEach(dia => {
+                if (vendasPorDia[dia] > vendasPorDia[picoData]) {
+                    picoData = dia;
+                }
+                if (vendasPorDia[dia] < vendasPorDia[valeData]) {
+                    valeData = dia;
+                }
+            });
+
+            document.getElementById('pico-vendas').textContent = `R$ ${vendasPorDia[picoData].toFixed(2).replace('.', ',')}`;
+            document.getElementById('pico-data').textContent = formatarData(picoData);
+            document.getElementById('vale-vendas').textContent = `R$ ${vendasPorDia[valeData].toFixed(2).replace('.', ',')}`;
+            document.getElementById('vale-data').textContent = formatarData(valeData);
+        }
+
+        function formatarData(dataStr) {
+            const data = new Date(dataStr);
+            return data.toLocaleDateString('pt-BR');
+        }
+
+        function atualizarGrafico(vendas) {
+            const vendasPorDia = {};
+            
+            vendas.forEach(venda => {
+                if (!vendasPorDia[venda.data]) {
+                    vendasPorDia[venda.data] = 0;
+                }
+                vendasPorDia[venda.data] += venda.valor;
+            });
+
+            const labels = Object.keys(vendasPorDia).sort();
+            const dados = labels.map(dia => vendasPorDia[dia]);
+
+            const ctx = document.getElementById('grafico-vendas').getContext('2d');
+
+            if (graficoVendas) {
+                graficoVendas.destroy();
+            }
+
+            graficoVendas = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.map(d => formatarData(d)),
+                    datasets: [{
+                        label: 'Vendas (R$)',
+                        data: dados,
+                        borderColor: '#e94560',
+                        backgroundColor: 'rgba(233, 69, 96, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#e94560',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function rankingProdutos(vendas) {
+            const contagem = {};
+
+            vendas.forEach(venda => {
+                if (!contagem[venda.sabor]) {
+                    contagem[venda.sabor] = 0;
+                }
+                contagem[venda.sabor]++;
+            });
+
+            const ranking = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+
+            if (ranking.length >= 1) {
+                document.getElementById('produto-mais-vendido').textContent = ranking[0][0];
+                document.getElementById('qtd-mais-vendido').textContent = `${ranking[0][1]} vendas`;
+            }
+
+            if (ranking.length >= 2) {
+                document.getElementById('produto-medio').textContent = ranking[1][0];
+                document.getElementById('qtd-medio').textContent = `${ranking[1][1]} vendas`;
+            }
+
+            if (ranking.length >= 3) {
+                document.getElementById('produto-menos-vendido').textContent = ranking[ranking.length - 1][0];
+                document.getElementById('qtd-menos-vendido').textContent = `${ranking[ranking.length - 1][1]} vendas`;
+            }
+        }
+
+        function listarVendasPorDia(vendas) {
+            const vendasPorDia = {};
+
+            vendas.forEach(venda => {
+                if (!vendasPorDia[venda.data]) {
+                    vendasPorDia[venda.data] = {
+                        total: 0,
+                        produtos: []
+                    };
+                }
+                vendasPorDia[venda.data].total += venda.valor;
+                vendasPorDia[venda.data].produtos.push(venda.sabor);
+            });
+
+            const lista = document.getElementById('vendas-lista');
+            lista.innerHTML = '';
+
+            const diasOrdenados = Object.keys(vendasPorDia).sort().reverse();
+
+            diasOrdenados.forEach(dia => {
+                const div = document.createElement('div');
+                div.className = 'venda-item';
+                div.innerHTML = `
+                    <span class="venda-data">${formatarData(dia)}</span>
+                    <span class="venda-produtos">${vendasPorDia[dia].produtos.join(', ')}</span>
+                    <span class="venda-valor">R$ ${vendasPorDia[dia].total.toFixed(2).replace('.', ',')}</span>
+                `;
+                lista.appendChild(div);
+            });
+
+            if (diasOrdenados.length === 0) {
+                lista.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Nenhuma venda encontrada</p>';
+            }
+        }
+
+        window.addEventListener('load', function() {
+            if (typeof Chart !== 'undefined') {
+                aplicarFiltros();
+            }
+        });
+    </script>
+</body>
+</html>
